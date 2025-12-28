@@ -81,11 +81,19 @@ public class GoogleDriveService {
         }
     }
 
-    public String uploadPhoto(String folderId, MultipartFile file) throws IOException {
+    public String uploadPhoto(String folderId, MultipartFile file, String customId) throws IOException { // Keeping old
+                                                                                                         // signature
+                                                                                                         // for
+                                                                                                         // compatibility
+                                                                                                         // if needed or
+                                                                                                         // refactoring
+                                                                                                         // all calls
         try {
             Drive drive = getDriveService();
             File fileMetadata = new File();
-            fileMetadata.setName(file.getOriginalFilename());
+            // Use customId if provided (as filename), else original name
+            String fileName = (customId != null && !customId.isEmpty()) ? customId : file.getOriginalFilename();
+            fileMetadata.setName(fileName);
             fileMetadata.setParents(Collections.singletonList(folderId));
 
             InputStream inputStream = file.getInputStream();

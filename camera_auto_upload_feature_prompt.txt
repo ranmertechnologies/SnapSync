@@ -1,0 +1,107 @@
+Context:
+I am building a mobile application (based on my face-mobile-app
+project). The app should automatically receive photos from a Wi‑Fi DSLR
+camera and upload them to the currently active event.
+
+Goal:
+When the photographer clicks a photo on the camera, it should instantly
+appear inside the mobile app under the selected event.
+
+------------------------------------------------------------------------
+
+SYSTEM REQUIREMENTS
+
+1)  Camera → App (File Receiver)
+
+Prefer FTP first. If needed, explore PTP over IP or other Wi‑Fi transfer
+options.
+
+Create a “Camera Sync Manager” that:
+
+-   runs in background
+-   listens for new incoming photos
+-   saves photos temporarily on device storage
+-   forwards them to upload pipeline
+
+------------------------------------------------------------------------
+
+2)  Event Session Mapping
+
+User selects an “Active Event”.
+
+Every incoming photo must automatically attach:
+
+event_id + image_name
+
+No manual selection after setup.
+
+------------------------------------------------------------------------
+
+3)  Local + Cloud Sync
+
+When a photo arrives:
+
+1.  Save to local cache for instant preview
+2.  Show it in the UI immediately
+3.  Upload it to cloud storage (Firebase Storage or AWS S3) using path:
+
+/events/{event_id}/{image_name}.jpg
+
+If upload fails, queue it and retry later.
+
+------------------------------------------------------------------------
+
+4)  Real-Time UI
+
+The gallery must auto refresh without manual reload.
+
+Use a listener / observer / stream that reacts when:
+
+-   new image arrives
+-   upload completes
+-   retry happens
+
+------------------------------------------------------------------------
+
+5)  Background Logic
+
+Background uploads must not freeze the UI.
+
+Handle:
+
+-   camera disconnected
+-   no internet
+-   upload failed
+-   duplicate file detection
+
+Uploads should resume automatically when network is back.
+
+------------------------------------------------------------------------
+
+TECH STACK NOTE
+
+Use the same framework already used in the repository (Flutter or React
+Native).
+
+If the mobile app cannot directly receive files from the camera, suggest
+a lightweight Node.js or Python bridge service as an alternative file
+receiver.
+
+------------------------------------------------------------------------
+
+DELIVERABLES
+
+1.  Camera Sync Manager class
+2.  Event Selector UI
+3.  Background upload service
+4.  Real-time gallery listener
+5.  Error handling and retry mechanism
+6.  Instructions showing where to plug these modules into my existing
+    codebase
+
+Also explain which folders and files inside face-mobile-app must be
+modified.
+
+------------------------------------------------------------------------
+
+END OF FILE

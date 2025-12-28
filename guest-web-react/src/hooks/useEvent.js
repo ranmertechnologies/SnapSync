@@ -13,3 +13,4 @@ export const useEvent = (eventId) => {
         retry: 1,
     });
 };
+    

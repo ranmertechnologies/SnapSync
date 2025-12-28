@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import {
     View,
     Text,
@@ -21,7 +21,7 @@ import { API_BASE_URL } from '../config/api';
  * Admin Dashboard Screen
  */
 export default function AdminDashboardScreen({ navigation }) {
-    const { signOut } = React.useContext(AuthContext);
+    const { signOut } = useContext(AuthContext);
     const [userName, setUserName] = useState('');
 
     const { data: stats, isLoading: statsLoading, error: statsError, refetch } = useQuery({
@@ -124,6 +124,20 @@ export default function AdminDashboardScreen({ navigation }) {
                         <View style={styles.actionContent}>
                             <Text style={styles.actionTitle}>Manage Photographers</Text>
                             <Text style={styles.actionDescription}>Assign and monitor team members</Text>
+                        </View>
+                        <MaterialCommunityIcons name="chevron-right" size={24} color="#ccc" />
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                        style={styles.actionCard}
+                        onPress={() => navigation.navigate('CameraSync')}
+                    >
+                        <View style={[styles.actionIcon, { backgroundColor: '#2196F3' }]}>
+                            <MaterialCommunityIcons name="camera-wireless" size={24} color="white" />
+                        </View>
+                        <View style={styles.actionContent}>
+                            <Text style={styles.actionTitle}>Camera Auto Upload</Text>
+                            <Text style={styles.actionDescription}>Sync from DSLR via FTP</Text>
                         </View>
                         <MaterialCommunityIcons name="chevron-right" size={24} color="#ccc" />
                     </TouchableOpacity>

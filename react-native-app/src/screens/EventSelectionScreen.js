@@ -13,6 +13,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { API_BASE_URL } from '../config/api';
+import BackgroundUploadService from '../services/BackgroundUploadService';
 
 /**
  * Event Selection Screen for Photographers
@@ -20,10 +21,23 @@ import { API_BASE_URL } from '../config/api';
 export default function EventSelectionScreen({ navigation }) {
     const [events, setEvents] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
+    const [activeEventId, setActiveEventId] = useState(null);
 
     useEffect(() => {
         loadEvents();
+        loadActiveEvent();
     }, []);
+
+    const loadActiveEvent = async () => {
+        const id = await BackgroundUploadService.getActiveEvent();
+        if (id) setActiveEventId(parseInt(id));
+    };
+
+    const handleSetSyncEvent = async (event) => {
+        await BackgroundUploadService.setActiveEvent(event.id.toString());
+        setActiveEventId(event.id);
+        Alert.alert("Active Event Set", `Photos will now upload to: ${event.name}`);
+    };
 
     const loadEvents = async () => {
         try {
@@ -73,7 +87,7 @@ export default function EventSelectionScreen({ navigation }) {
                 }
                 renderItem={({ item }) => (
                     <TouchableOpacity
-                        style={styles.eventCard}
+                        style={[styles.eventCard, item.id === activeEventId && styles.activeCard]}
                         onPress={() => handleSelectEvent(item)}
                     >
                         <View style={styles.eventIcon}>
@@ -84,7 +98,9 @@ export default function EventSelectionScreen({ navigation }) {
                             <Text style={styles.eventDate}>{item.date}</Text>
                             <Text style={styles.eventLocation}>{item.location}</Text>
                         </View>
-                        <MaterialCommunityIcons name="chevron-right" size={24} color="#999" />
+                        <TouchableOpacity style={styles.syncButton} onPress={() => handleSetSyncEvent(item)}>
+                            <MaterialCommunityIcons name={item.id === activeEventId ? "camera-wireless" : "camera-wireless-outline"} size={24} color={item.id === activeEventId ? "#4CAF50" : "#999"} />
+                        </TouchableOpacity>
                     </TouchableOpacity>
                 )}
                 contentContainerStyle={styles.listContent}
@@ -164,4 +180,11 @@ const styles = StyleSheet.create({
         color: '#999',
         marginTop: 2,
     },
+    activeCard: {
+        borderColor: '#4CAF50',
+        borderWidth: 2,
+    },
+    syncButton: {
+        padding: 10,
+    }
 });

@@ -7,11 +7,20 @@ const Gallery = ({ photos, onScanAgain }) => {
     const formatUrl = (url) => {
         if (!url) return '';
         if (url.startsWith('http')) return url;
-        // API_BASE_URL is http://.../api
-        // context path is /api
-        // relative url is /api/photo/download/...
-        // We want http://.../api/photo/download/...
-        return `${API_BASE_URL.replace('/api', '')}${url}`;
+        // API_BASE_URL is https://api.decointerior.in/api
+        // Backend returns relative path: /photo/download/...
+        // We need: https://api.decointerior.in/api/photo/download/...
+        // So we just concentrate API_BASE_URL + url (assuming url starts with /)
+        // If url starts with /, remove it to avoid double slashes if base has one, or just join carefully
+
+        // Actually, API_BASE_URL ends with /api, and url starts with /photo...
+        // Wait, if backend returns /photo/download, and context path is /api, then full path is /api/photo/download
+        // But if we use API_BASE_URL which includes /api, we might double it if we aren't careful?
+        // Let's look at React Native fix: `${API_BASE_URL}${photo.downloadUrl}`
+        // If API_BASE_URL is .../api and downloadUrl is /photo/..., result is .../api/photo/...
+        // This is correct.
+
+        return `${API_BASE_URL}${url}`;
     };
     const [selectedPhotos, setSelectedPhotos] = useState([]);
 

@@ -43,8 +43,14 @@ public class PhotoService {
             }
         }
 
+        // Generate timestamped filename: {timestamp}_{original_name}
+        String originalName = file.getOriginalFilename();
+        if (originalName == null)
+            originalName = "photo.jpg";
+        String timestampedName = System.currentTimeMillis() + "_" + originalName;
+
         // Upload to Google Drive
-        String driveFileId = googleDriveService.uploadPhoto(event.getDriveFolderId(), file);
+        String driveFileId = googleDriveService.uploadPhoto(event.getDriveFolderId(), file, timestampedName);
 
         // Save photo metadata to database
         Photo photo = new Photo();

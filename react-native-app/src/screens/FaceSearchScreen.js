@@ -149,8 +149,7 @@ export default function FaceSearchScreen({ route, navigation }) {
             const selectedPhotos = matchedPhotos.filter(p => selectedIds.has(p.id));
             let successCount = 0;
             for (const photo of selectedPhotos) {
-                const origin = API_BASE_URL.replace(/\/api$/, '');
-                const url = photo.downloadUrl.startsWith('http') ? photo.downloadUrl : `${origin}${photo.downloadUrl}`;
+                const url = photo.downloadUrl.startsWith('http') ? photo.downloadUrl : `${API_BASE_URL}${photo.downloadUrl}`;
                 const success = await handleDownload(url);
                 if (success) successCount++;
             }
@@ -177,8 +176,7 @@ export default function FaceSearchScreen({ route, navigation }) {
     };
 
     const renderPhoto = ({ item }) => {
-        const origin = API_BASE_URL.replace(/\/api$/, '');
-        const imageUrl = item.downloadUrl.startsWith('http') ? item.downloadUrl : `${origin}${item.downloadUrl}`;
+        const imageUrl = item.downloadUrl.startsWith('http') ? item.downloadUrl : `${API_BASE_URL}${item.downloadUrl}`;
         const isSelected = selectedIds.has(item.id);
 
         return (

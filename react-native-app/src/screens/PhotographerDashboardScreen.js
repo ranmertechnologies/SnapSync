@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useContext, useEffect } from 'react';
 import {
     View,
     Text,
@@ -21,7 +21,7 @@ import { API_BASE_URL } from '../config/api';
  * Photographer Dashboard Screen
  */
 export default function PhotographerDashboardScreen({ navigation }) {
-    const { signOut } = React.useContext(AuthContext);
+    const { signOut } = useContext(AuthContext);
     const [userName, setUserName] = useState('');
 
     const { data: stats, isLoading: statsLoading, refetch } = useQuery({
@@ -124,6 +124,20 @@ export default function PhotographerDashboardScreen({ navigation }) {
                         <View style={styles.actionContent}>
                             <Text style={styles.actionTitle}>Upload Photos</Text>
                             <Text style={styles.actionDescription}>Upload photos from your device</Text>
+                        </View>
+                        <MaterialCommunityIcons name="chevron-right" size={24} color="#ccc" />
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                        style={styles.actionCard}
+                        onPress={() => navigation.navigate('CameraSync')}
+                    >
+                        <View style={[styles.actionIcon, { backgroundColor: '#2196F3' }]}>
+                            <MaterialCommunityIcons name="camera-wireless" size={24} color="white" />
+                        </View>
+                        <View style={styles.actionContent}>
+                            <Text style={styles.actionTitle}>Camera Auto Upload</Text>
+                            <Text style={styles.actionDescription}>Sync from DSLR via FTP</Text>
                         </View>
                         <MaterialCommunityIcons name="chevron-right" size={24} color="#ccc" />
                     </TouchableOpacity>

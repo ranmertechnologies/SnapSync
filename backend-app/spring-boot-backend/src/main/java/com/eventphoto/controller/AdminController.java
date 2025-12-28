@@ -109,9 +109,9 @@ public class AdminController {
     @GetMapping(value = "/events/{eventId}/qr", produces = org.springframework.http.MediaType.IMAGE_PNG_VALUE)
     public ResponseEntity<byte[]> getEventQrCode(@PathVariable Integer eventId) {
         try {
-            // URL pointing to the new React Web App (Dev Server)
-            // Note: In production, this would be the actual domain or backend-served path
-            String webAppUrl = "http://192.168.1.3:5173/?eventId=" + eventId;
+            // URL pointing to the new React Web App (Production)
+            // Use HTTPS to ensure camera permissions work on mobile devices
+            String webAppUrl = "https://frontend.decointerior.in/?eventId=" + eventId;
             byte[] qrImage = qrCodeService.generateQrCode(webAppUrl, 300, 300);
             return ResponseEntity.ok(qrImage);
         } catch (java.io.IOException e) {

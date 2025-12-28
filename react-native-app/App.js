@@ -24,6 +24,7 @@ import AssignPhotographerScreen from './src/screens/AssignPhotographerScreen';
 import EventQrCodeScreen from './src/screens/EventQrCodeScreen';
 import EventPhotosScreen from './src/screens/EventPhotosScreen';
 import FaceSearchScreen from './src/screens/FaceSearchScreen';
+import CameraSyncScreen from './src/screens/CameraSyncScreen';
 import { API_BASE_URL } from './src/config/api';
 
 // Initialize TanStack Query Client
@@ -257,6 +258,14 @@ export default function App() {
                       headerShown: true,
                     }}
                   />
+                  <Stack.Screen
+                    name="CameraSync"
+                    component={CameraSyncScreen}
+                    options={{
+                      title: 'Camera Auto Upload',
+                      headerShown: true,
+                    }}
+                  />
                 </>
               ) : userRole === 'ADMIN' ? (
                 <>
@@ -317,6 +326,14 @@ export default function App() {
                     component={FaceSearchScreen}
                     options={{
                       headerShown: false,
+                    }}
+                  />
+                  <Stack.Screen
+                    name="CameraSync"
+                    component={CameraSyncScreen}
+                    options={{
+                      title: 'Camera Auto Upload',
+                      headerShown: true,
                     }}
                   />
                 </>

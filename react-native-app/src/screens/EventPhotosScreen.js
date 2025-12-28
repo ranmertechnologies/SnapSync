@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
     View,
     Text,
@@ -9,15 +9,18 @@ import {
     ActivityIndicator,
     Modal,
     Dimensions,
+    Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import * as FileSystem from 'expo-file-system/legacy';
+import * as FileSystem from 'expo-file-system';
 import * as MediaLibrary from 'expo-media-library';
 
 import { API_BASE_URL } from '../config/api';
+import BackgroundUploadService from '../services/BackgroundUploadService';
+
 const { width } = Dimensions.get('window');
 const COLUMN_COUNT = 3;
 const IMAGE_SIZE = width / COLUMN_COUNT;
@@ -85,8 +88,8 @@ export default function EventPhotosScreen({ route, navigation }) {
             let successCount = 0;
 
             for (const photo of selectedPhotos) {
-                const origin = API_BASE_URL.replace(/\/api$/, '');
-                const url = photo.downloadUrl.startsWith('http') ? photo.downloadUrl : `${origin}${photo.downloadUrl}`;
+                // Use API_BASE_URL directly to ensure /api context path is included
+                const url = photo.downloadUrl.startsWith('http') ? photo.downloadUrl : `${API_BASE_URL}${photo.downloadUrl}`;
                 const success = await handleDownload(url);
                 if (success) successCount++;
             }
@@ -135,6 +138,21 @@ export default function EventPhotosScreen({ route, navigation }) {
         },
     });
 
+    useEffect(() => {
+        const onUploadSuccess = (data) => {
+            if (data.eventId == eventId) { // Loose equality for string/number match
+                console.log("New photo uploaded, refreshing...");
+                refetch();
+            }
+        };
+
+        BackgroundUploadService.on('upload_success', onUploadSuccess);
+
+        return () => {
+            BackgroundUploadService.off('upload_success', onUploadSuccess);
+        };
+    }, [eventId, refetch]);
+
     if (isLoading) {
         return (
             <SafeAreaView style={styles.loadingContainer}>
@@ -156,8 +174,8 @@ export default function EventPhotosScreen({ route, navigation }) {
     }
 
     const renderPhoto = ({ item }) => {
-        const origin = API_BASE_URL.replace(/\/api$/, '');
-        const imageUrl = item.downloadUrl.startsWith('http') ? item.downloadUrl : `${origin}${item.downloadUrl}`;
+        // Use API_BASE_URL directly to ensure /api context path is included
+        const imageUrl = item.downloadUrl.startsWith('http') ? item.downloadUrl : `${API_BASE_URL}${item.downloadUrl}`;
         const isSelected = selectedIds.has(item.id);
 
         return (
@@ -170,6 +188,7 @@ export default function EventPhotosScreen({ route, navigation }) {
                         source={{ uri: imageUrl }}
                         style={[styles.thumbnail, isSelected && { opacity: 0.6 }]}
                         resizeMode="cover"
+                        onError={(e) => console.log('Image Load Error:', e.nativeEvent.error)}
                     />
                     {isSelected && (
                         <View style={styles.checkOverlay}>

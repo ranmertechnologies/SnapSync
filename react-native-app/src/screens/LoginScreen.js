@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+
+import React, { useState, useContext } from 'react';
 import {
     View,
     Text,
@@ -21,7 +22,7 @@ import { AuthContext } from '../context/AuthContext';
 export default function LoginScreen({ navigation }) {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
-    const { signIn } = React.useContext(AuthContext);
+    const { signIn } = useContext(AuthContext);
 
     const loginMutation = useMutation({
         mutationFn: async ({ email, password }) => {
